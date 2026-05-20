@@ -5,7 +5,18 @@ const app = new Hono()
 
 // Serve static files
 app.use('/static/*', serveStatic({ root: './' }))
-app.use('/favicon.ico', serveStatic({ root: './', path: '/favicon.ico' }))
+
+// Serve favicon - return a simple SVG-based favicon
+app.get('/favicon.ico', (c) => {
+  // Return a simple gold guitar icon as SVG data
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+    <rect width="32" height="32" rx="8" fill="#1a1a2e"/>
+    <text x="16" y="22" text-anchor="middle" font-size="18" fill="#c9a84c">MW</text>
+  </svg>`
+  return new Response(svg, {
+    headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=86400' }
+  })
+})
 
 // Main route - serve the Morgan Wallen fan website
 app.get('/', (c) => {
@@ -70,8 +81,7 @@ function getHomePage(): string {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Morgan Wallen | Official Fan Community</title>
   <meta name="description" content="The official fan community for Morgan Wallen - Share your thoughts, wishes, and connect with fellow fans.">
-  <link rel="icon" type="image/x-icon" href="/favicon.ico">
-  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="/favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
